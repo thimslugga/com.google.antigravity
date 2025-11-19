@@ -1,0 +1,111 @@
+# com.google.antigravity.yml
+app-id: com.google.antigravity
+runtime: org.freedesktop.Sdk
+runtime-version: '25.08'
+sdk: org.freedesktop.Sdk
+base: org.electronjs.Electron2.BaseApp
+base-version: '25.08'
+command: antigravity
+separate-locales: false
+tags: [proprietary]
+finish-args:
+  # Show windows using X11
+  - --socket=x11
+  # Show windows using X11, if Wayland is not available
+  #- --socket=fallback-x11
+  # Show windows with Wayland
+  - --socket=wayland
+  # Access to PulseAudio
+  - --socket=pulseaudio
+  # Share IPC namespace with the host
+  - --share=ipc
+  # Access the network
+  - --share=network
+  - --filesystem=host
+  - --allow=devel
+  # Direct Rendering Interface, required for OpenGL rendering
+  - --device=dri
+  - --system-talk-name=org.freedesktop.login1
+  - --talk-name=org.freedesktop.Notifications
+  - --talk-name=org.kde.StatusNotifierWatcher
+  # Enable access to Flatpak host commands
+  - --talk-name=org.freedesktop.Flatpak
+  - --talk-name=org.freedesktop.FileManager1
+  # Enable access to Freedesktop Secret Service and related auth services
+  - --talk-name=org.freedesktop.secrets
+  # Allow access to $SSH_AUTH_SOCK
+  - --socket=ssh-auth
+  # Talk to the GPG agent running on host
+  - --socket=gpg-agent
+  # Smart card access $PCSCLITE_CSOCK_NAME e.g. FIDO2
+  - --socket=pcsc
+  # Required to fix cursor scaling for Wayland
+  - --env=XCURSOR_PATH=/run/host/user-share/icons:/run/host/share/icons
+  - --env=LD_LIBRARY_PATH=/app/lib
+  #- --env=NPM_CONFIG_GLOBALCONFIG=/app/etc/npmrc
+cleanup:
+  - /include
+  - /lib/pkgconfig
+  - /share/gtk-doc
+  - '*.la'
+modules:
+  - name: antigravity
+    buildsystem: simple
+    build-commands:
+      - cp -a . /app/antigravity
+      - install -D -m 755 antigravity-wrapper.sh /app/bin/antigravity
+      - install -D -m 644 com.google.antigravity.desktop /app/share/applications/com.google.antigravity.desktop
+      - install -D -m 644 com.google.antigravity.metainfo.xml /app/share/metainfo/com.google.antigravity.metainfo.xml
+      - install -D -m 644 icon.svg /app/share/icons/hicolor/scalable/apps/com.google.antigravity.svg
+      - install -D -m 644 npmrc /app/etc/npmrc
+      - install -D -m 644 krb5.conf /app/etc/krb5.conf
+      - install -D -m 644 flatpak-warning.md /app/share/doc/antigravity/flatpak-warning.md
+    sources:
+      - type: archive
+        url: https://edgedl.me.gvt1.com/edgedl/release2/j0qc3/antigravity/stable/1.11.3-6583016683339776/linux-x64/Antigravity.tar.gz
+        sha256: 025da512f9799a7154e2cc75bc0908201382c1acf2e8378f9da235cb84a5615b
+      - type: file
+        path: antigravity-wrapper.sh
+      - type: file
+        path: com.google.antigravity.desktop
+      - type: file
+        path: com.google.antigravity.metainfo.xml
+      - type: file
+        path: icon.svg
+      - type: file
+        path: npmrc
+      - type: file
+        path: krb5.conf
+      - type: file
+        path: flatpak-warning.md
+
+  - name: host-spawn
+    buildsystem: simple
+    build-commands:
+      - install -Dm755 host-spawn /app/bin/host-spawn
+    sources:
+      - type: file
+        url: https://github.com/1player/host-spawn/releases/download/v1.6.2/host-spawn-x86_64
+        sha256: 077bc09a087292447ba17cfe2156a93f71bf56c4c6be8e38d3abe65c1240f34c
+        dest-filename: host-spawn
+        only-arches: [x86_64]
+        x-checker-data:
+          type: json
+          url: https://api.github.com/repos/1player/host-spawn/releases/latest
+          version-query: .tag_name
+          timestamp-query: .published_at
+          url-query: '"https://github.com/1player/host-spawn/releases/download/" +
+            $version + "/host-spawn-x86_64"'
+
+      - type: file
+        url: https://github.com/1player/host-spawn/releases/download/v1.6.2/host-spawn-aarch64
+        sha256: 8b30215b0b6b66c8c34a3e22d372dd39020295cd0904608bc2c5f5ecff829e5f
+        dest-filename: host-spawn
+        only-arches: [aarch64]
+        x-checker-data:
+          type: json
+          url: https://api.github.com/repos/1player/host-spawn/releases/latest
+          version-query: .tag_name
+          timestamp-query: .published_at
+          url-query: '"https://github.com/1player/host-spawn/releases/download/" +
+            $version + "/host-spawn-aarch64"'

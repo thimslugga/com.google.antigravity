@@ -1,0 +1,23 @@
+# Build directories
+build-dir
+.flatpak-builder
+build
+repo
+.var
+
+# Downloaded sources
+Antigravity.tar.gz
+Antigravity
+
+# Editor files
+*.swp
+.vscode/
+.zed/
+.idea
+
+# Linux
+*~
+.fuse_hidden*
+.directory
+.Trash-*
+.nfs*

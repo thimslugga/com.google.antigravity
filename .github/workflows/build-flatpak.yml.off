@@ -1,0 +1,30 @@
+name: Build Flatpak
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  flatpak:
+    name: "Flatpak"
+    runs-on: ubuntu-latest
+    container:
+      image: bilelmoussaoui/flatpak-github-actions:freedesktop-24.08
+      options: --privileged
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Install dependencies
+      run: |
+        flatpak install --user --noninteractive flathub org.electronjs.Electron2.BaseApp//25.08
+        flatpak install --user --noninteractive flathub org.freedesktop.Sdk//25.08
+
+    - name: Build
+      uses: flatpak/flatpak-github-actions/flatpak-builder@v6
+      with:
+        bundle: antigravity.flatpak
+        manifest-path: com.google.antigravity.yml
+        cache-key: flatpak-builder-${{ github.sha }}
